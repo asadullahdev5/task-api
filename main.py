@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI 
 from fastapi.responses import JSONResponse
 
 app = FastAPI()
@@ -6,7 +6,7 @@ app = FastAPI()
 tasks = [
     {'id': 1, 'title': "Learn FastAPI", "done": False},
     {'id': 2, 'title': "Build Task API", "done": False},
-    {'id': 3, 'title': "Title Push to Github", "done": False},
+    {'id': 3, 'title': "Push to GitHub", "done": True},
 ]
 
 
@@ -38,3 +38,26 @@ def get_task(id: int):
         status_code = 404,
         content = {'error': f"Task {id} not found"}
     )
+
+
+@app.post("/tasks")
+def create_task(payload: dict):
+    title = payload.get("title")
+
+    if not title or not str(title).strip():
+        return JSONResponse(
+            status_code = 400,
+            content={"error": "Title is required"}
+        )
+
+    new_id = max([task["id"] for task in tasks], default=0) + 1
+
+    new_task = {
+        "id": new_id,
+        "title": title,
+        "done": False
+    }
+
+    tasks.append(new_task)
+
+    return JSONResponse(status_code=201, content=new_task)
