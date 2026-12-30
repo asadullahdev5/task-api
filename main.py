@@ -61,3 +61,42 @@ def create_task(payload: dict):
     tasks.append(new_task)
 
     return JSONResponse(status_code=201, content=new_task)
+
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, payload: dict):
+    for task in tasks:
+        if task["id"] == task_id:
+            title = payload.get("title")
+            done = payload.get("done")
+
+            if title is None and done is None:
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "Nothing to update"}
+                )
+
+            if title is not None and not str(title).strip():
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "Title is required"}
+                )
+
+            if done is not None and not isinstance(done, bool):
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "Done must be true or false"}
+                )
+
+            if title is not None:
+                task["title"] = title
+
+            if done is not None:
+                task["done"] = done
+
+            return task
+
+    return JSONResponse(
+        status_code=404,
+        content={"error": f"Task {task_id} not found"}
+    )
