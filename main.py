@@ -1,5 +1,6 @@
 from fastapi import FastAPI 
 from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Response
 
 app = FastAPI()
 
@@ -95,6 +96,19 @@ def update_task(task_id: int, payload: dict):
                 task["done"] = done
 
             return task
+
+    return JSONResponse(
+        status_code=404,
+        content={"error": f"Task {task_id} not found"}
+    )
+
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int):
+    for task in tasks:
+        if task["id"] == task_id:
+            tasks.remove(task)
+            return Response(status_code=204)
 
     return JSONResponse(
         status_code=404,
